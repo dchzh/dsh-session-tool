@@ -1,72 +1,43 @@
+[English](README.en.md) | 简体中文
+
+
 # dsh-session-tool
 
-Session management for the workspace sidebar: export any session to a Markdown
-file you choose, and delete archived sessions to the Recycle Bin.
+工作区侧边栏的会话管理：将任意会话导出为你所选的 Markdown 文件，并把已归档的会话删除到回收站。
 
-## Where to find it
+## 在哪里找到它
 
-Open the **...** menu of any Session row in the workspace sidebar (the same menu
-as Pin, Rename, Fork, Copy Session ID, Archive).
+打开工作区侧边栏中任意会话行的 **...** 菜单（与固定、重命名、分叉、复制会话 ID、归档使用的是同一个菜单）。
 
-- **Export session as Markdown** — always available, for archived and active
-  sessions alike.
-- **Delete archived session…** — appears only when that Session is archived,
-  styled as a destructive action and kept last in the menu.
+- **导出会话为 Markdown** —— 始终可用，已归档和活跃的会话都支持。
+- **删除已归档会话…** —— 仅在该会话已归档时出现，以破坏性操作的样式呈现，并固定在菜单最后一项。
 
-The same two rows also appear in the session menu on the conversation header,
-because both menus use the same Session menu target.
+同样的两个选项也会出现在对话标题栏的会话菜单中，因为两处菜单共用同一个会话菜单目标。
 
-## Export
+## 导出
 
-1. Choose **Export session as Markdown**.
-2. The dialog proposes the Session's working directory and a file name built
-   from the row title. Edit either field, or use **Browse…** to pick a folder.
-   The dialog shows the final file name the Harness will write.
-3. Choose **Export**. The Harness reads the stored session log and writes one
-   `.md` file atomically.
+1. 选择 **导出会话为 Markdown**。
+2. 对话框会默认填入该会话的工作目录，以及根据行标题生成的文件名。你可以编辑任一字段，或使用 **浏览…** 选择文件夹。对话框会显示 Harness 将要写入的最终文件名。
+3. 选择 **导出**。Harness 读取已存储的会话日志，并以原子方式写入一个 `.md` 文件。
 
-If the target file already exists, the dialog says so and offers
-**Overwrite and export**; editing either field clears that confirmation, so an
-overwrite is never armed for a name you did not confirm. The success state shows
-the exact absolute path that was written.
+如果目标文件已存在，对话框会给出提示并提供 **覆盖并导出**；修改任一字段都会清除该确认状态，因此你未确认过的文件名绝不会被覆盖。成功状态下会显示实际写入的完整绝对路径。
 
-The transcript is the Harness's own Markdown rendering of the conversation: the
-latest title as a heading, user turns as blockquotes, final assistant replies as
-ordinary Markdown, and earlier assistant/tool activity folded into collapsible
-sections. Reasoning, system/developer messages, and runtime records are not part
-of that transcript (the raw log is the complete artifact). Only the selected
-session is exported; sub-sessions are not.
+对话记录是 Harness 自身对会话的 Markdown 渲染结果：最新标题作为标题，用户发言作为块引用，助手的最终回复为普通 Markdown，较早的助手/工具活动折叠进可展开区块。推理过程、系统/开发者消息以及运行时记录不属于该对话记录（原始日志才是完整产物）。仅导出当前选中的会话，子会话不会被导出。
 
-## Delete
+## 删除
 
-1. Archive the Session first, if it is not archived yet.
-2. Choose **Delete archived session…** and confirm.
+1. 如果会话尚未归档，请先将其归档。
+2. 选择 **删除已归档会话…** 并确认。
 
-The whole per-session folder moves to the platform trash (Windows Recycle Bin,
-the macOS `~/.Trash` folder, or the FreeDesktop trash through `gio`). The
-Session's archive flag and workspace records are released only after the folder
-is confirmed gone, so a failed move changes nothing and can be retried. On
-Windows the helper also verifies that the Recycle Bin holds an entry for the
-folder and reports a warning when it cannot confirm that.
+整个「每会话」文件夹会移动到平台回收站（Windows 回收站、macOS 的 `~/.Trash` 文件夹，或通过 `gio` 进入 FreeDesktop 回收站）。只有在确认文件夹已消失后，会话的归档标记和工作区记录才会被释放，因此移动失败不会更改任何状态，可以重试。在 Windows 上，辅助程序还会校验回收站中是否存在该文件夹的条目，无法确认时会给出警告。
 
-The action is refused when the Session is not archived, when a live Session or
-Agent still holds it, or when the stored location is not a per-session folder.
-On Windows it is also refused when the Harness has no interactive desktop,
-because the shell API would silently delete permanently in that case.
+以下情况会拒绝该操作：会话未归档；仍有活跃的会话或 Agent 占用它；存储位置并非「每会话」文件夹。在 Windows 上，如果 Harness 没有交互式桌面，也会拒绝，因为此时 shell API 会静默地执行永久删除。
 
-Nothing is erased permanently on Windows: the folder stays restorable in the
-Recycle Bin. Restore the folder from the trash, and its log is intact.
+在 Windows 上不会有任何内容被永久删除：文件夹在回收站中保持可恢复。从回收站还原该文件夹后，其日志完好无损。
 
-## Limitations
+## 限制
 
-- Export needs the Harness's Session Markdown reader (`/api/session.markdown`,
-  part of the Web bundle's `@deepseek-ai/dsh-session-log-export` package). If
-  that package is disabled, export reports that the transcript could not be read
-  instead of writing a partial file.
-- Export writes only the selected Session; it does not bundle attachments, and
-  the Markdown is transferred through the browser before the Host writes it, so
-  a very large session (over 64 MiB of transcript) is refused.
-- Deletion is recoverable only through the platform trash. Clearing the trash
-  afterwards is permanent.
-- The plugin adds no tools, prompts, session events, or network calls: all work
-  is local to this Harness.
+- 导出依赖 Harness 的会话 Markdown 读取器（`/api/session.markdown`，属于 Web 资源包中的 `@deepseek-ai/dsh-session-log-export` 包）。若该包被禁用，导出会报告无法读取对话记录，而不会写入不完整的文件。
+- 导出只写入选中的会话；不打包附件，且 Markdown 在 Host 写入前需经过浏览器传输，因此对话记录超过 64 MiB 的超大会话会被拒绝。
+- 删除只能通过平台回收站恢复；之后再清空回收站将是永久性的。
+- 该插件不新增任何工具、提示词、会话事件或网络调用：所有工作都在本 Harness 本地完成。

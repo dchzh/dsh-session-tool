@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session tools",
+    "description": "Adds two actions to the \"...\" menu of a workspace session. Export writes the session's conversation transcript to a Markdown file at the folder and file name you enter; it works for any session, archived or not. Delete appears only for archived sessions and moves that session's stored folder to the Recycle Bin, where you can restore it. Nothing is sent off this machine: the Harness reads the session locally and writes one local file."
+  }
+}
